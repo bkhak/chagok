@@ -185,6 +185,7 @@ window.addEventListener('message', e => {
   if (!d || typeof d !== 'object' || !d.chagok) return;
   if (d.chagok === 'hello') { frameWin = e.source; lastSent = ''; send(measure()); }
   else if (d.chagok === 'app') applyApp(d.app, true);
+  else if (d.chagok === 'car' && /^[0-9A-Za-z가-힣_-]{1,20}$/.test(String(d.id || ''))) LS.set('chagok_car', String(d.id));   // 마지막 차량 기억
   else if (d.chagok === 'blur') setTimeout(heal, 140);
 });
 
@@ -213,7 +214,8 @@ function openApp(key) {
   frameBox = $('#frame');
   frameBox.style.display = 'block';
   const f = $('#app');
-  f.src = CONFIG.EXEC_URL + '?k=' + encodeURIComponent(key) + '&sat=' + m.top + '&sab=' + m.bottom;
+  const car = LS.get('chagok_car');
+  f.src = CONFIG.EXEC_URL + '?k=' + encodeURIComponent(key) + '&sat=' + m.top + '&sab=' + m.bottom + (car ? '&car=' + encodeURIComponent(car) : '');
   f.addEventListener('load', () => setTimeout(layout, 50));
   layout();
   // 홈 화면 앱은 처음 몇백 ms 동안 값이 0으로 나올 때가 있어 여러 번 다시 잼
