@@ -730,6 +730,8 @@ function renderInfo() {
     '<label class="switch" style="margin-top:0"><input type="checkbox" id="aAsk"' + (g.askOn ? ' checked' : '') + '>주간 누적거리 입력 알림</label>' +
     '<div class="two"><div><label>입력 요일</label><select id="aDay">' + ['월', '화', '수', '목', '금', '토', '일'].map((d, i) => '<option value="' + i + '"' + (i === g.askDay ? ' selected' : '') + '>' + d + '요일</option>').join('') + '</select></div>' +
     '<div><label>시각</label><select id="aHour">' + Array.from({ length: 24 }, (_, i) => '<option value="' + i + '"' + (i === g.askHour ? ' selected' : '') + '>' + i + '시</option>').join('') + '</select></div></div>' +
+    '<label class="switch"><input type="checkbox" id="aHol"' + ((g.askHol === undefined ? g.askDay <= 4 : g.askHol) ? ' checked' : '') + '>공휴일이면 앞 평일에 알림</label>' +
+    '<p class="hint">' + (g.askOn && g.next ? '다음 알림 <b>' + ymd(g.next.d) + '(' + '일월화수목금토'[new Date(g.next.d + 'T12:00:00Z').getUTCDay()] + ') ' + g.askHour + '시</b>' + (g.next.why ? ' · 공휴일(' + esc(g.next.why) + ')이라 날짜를 옮김' : '') : '정한 요일이 공휴일이면 그 주의 앞 평일에 알립니다. 대체·임시공휴일도 반영합니다.') + '</p>' +
     '<label class="switch"><input type="checkbox" id="aPart"' + (g.partAlert ? ' checked' : '') + '>소모품 임박·지남 알림</label>' +
     '<div class="two"><div><label>임박 거리(km)</label><input id="aKm" inputmode="numeric" value="' + esc(g.soonKm) + '"></div><div><label>임박 일수</label><input id="aDays" inputmode="numeric" value="' + esc(g.soonDays) + '"></div></div>' +
     (s.gbOn ? '<label>가계부 사람 (이 차를 쓰는 사람, 쉼표로)</label><input id="aWho" placeholder="예: 남편" value="' + esc((g.gbWho || []).join(', ')) + '"><p class="hint">가계부 차량 내역을 옮길 때 참고합니다. 이 사람이 이 차량에만 있으면 이 차량으로 미리 골라지고, 여러 차량에 있으면 내역마다 차량을 고릅니다.</p>' : '') +
@@ -754,7 +756,8 @@ function renderInfo() {
   $('#tab-info').querySelectorAll('[data-ins]').forEach(el => el.onclick = () => formIns(D.ins.find(i => i.id === el.dataset.ins)));
   $('#eNew').onclick = () => formEtc();
   $('#tab-info').querySelectorAll('[data-etc]').forEach(el => el.onclick = () => formEtc(D.etc.find(e => e.id === el.dataset.etc)));
-  $('#aSave').onclick = () => held() || save('saveCarAlert', { carId: CAR, askOn: $('#aAsk').checked, askDay: Number($('#aDay').value), askHour: Number($('#aHour').value), partAlert: $('#aPart').checked, soonKm: $('#aKm').value, soonDays: $('#aDays').value, gbWho: $('#aWho') ? $('#aWho').value : (g.gbWho || []).join(',') }, '저장했습니다');
+  $('#aDay').onchange = e => { $('#aHol').checked = Number(e.target.value) <= 4; };   // 평일을 고르면 켜고 주말이면 끔(바꿀 수 있음)
+  $('#aSave').onclick = () => held() || save('saveCarAlert', { carId: CAR, askOn: $('#aAsk').checked, askDay: Number($('#aDay').value), askHour: Number($('#aHour').value), askHol: $('#aHol').checked, partAlert: $('#aPart').checked, soonKm: $('#aKm').value, soonDays: $('#aDays').value, gbWho: $('#aWho') ? $('#aWho').value : (g.gbWho || []).join(',') }, '저장했습니다');
   $('#sSave').onclick = () => held() || save('saveSettings', { carId: CAR, users: $('#sUsers').value, weekly: $('#sWeekly').checked, taxAlert: $('#sTax').checked, startPage: $('#sPage').value, report: $('#sRep').checked });
   $('#sTest').onclick = () => call('testAlert').then(r => toast(r.msg)).catch(e => toast(e.message));
   $('#rMake').onclick = () => { busy(true, '리포트 만드는 중…'); call('makeReport', '', CAR).then(r => { busy(false); set(r); }).catch(e => { busy(false); toast(e.message); }); };
